@@ -1,0 +1,117 @@
+/* =========================================================
+   10 SELECTABLE PORTAL COLOR THEMES
+   (Examination Paper ALWAYS remains strict Black & White)
+   ========================================================= */
+:root,
+body.theme-indigo   { --primary: #4f46e5; --primary-dark: #3730a3; --accent: #eef2ff; --sidebar-bg: #1e1b4b; }
+body.theme-emerald  { --primary: #059669; --primary-dark: #065f46; --accent: #ecfdf5; --sidebar-bg: #064e3b; }
+body.theme-ocean    { --primary: #0284c7; --primary-dark: #075985; --accent: #f0f9ff; --sidebar-bg: #0c4a6e; }
+body.theme-crimson  { --primary: #dc2626; --primary-dark: #991b1b; --accent: #fef2f2; --sidebar-bg: #450a0a; }
+body.theme-amber    { --primary: #d97706; --primary-dark: #92400e; --accent: #fffbeb; --sidebar-bg: #451a03; }
+body.theme-violet   { --primary: #7c3aed; --primary-dark: #5b21b6; --accent: #f5f3ff; --sidebar-bg: #2e1065; }
+body.theme-teal     { --primary: #0d9488; --primary-dark: #115e59; --accent: #f0fdfa; --sidebar-bg: #134e4a; }
+body.theme-rose     { --primary: #e11d48; --primary-dark: #9f1239; --accent: #fff1f2; --sidebar-bg: #4c0519; }
+body.theme-slate    { --primary: #334155; --primary-dark: #0f172a; --accent: #f8fafc; --sidebar-bg: #0f172a; }
+body.theme-forest   { --primary: #15803d; --primary-dark: #14532d; --accent: #f0fdf4; --sidebar-bg: #052e16; }
+
+.bg-theme-primary { background-color: var(--primary); }
+.bg-theme-primary:hover { background-color: var(--primary-dark); }
+.text-theme-primary { color: var(--primary); }
+.border-theme-primary { border-color: var(--primary); }
+.bg-theme-sidebar { background-color: var(--sidebar-bg); }
+.bg-theme-accent { background-color: var(--accent); }
+
+/* Multilingual Typography */
+.font-urdu {
+  font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif;
+  direction: rtl;
+  text-align: right;
+  line-height: 2.35;
+}
+
+.font-arabic {
+  font-family: 'Amiri', 'Noto Naskh Arabic', serif;
+  direction: rtl;
+  text-align: right;
+  line-height: 2.0;
+}
+
+.font-english-paper {
+  font-family: 'Times New Roman', Times, Georgia, serif;
+}
+
+/* Uncertain OCR Highlight */
+.ocr-uncertain {
+  background-color: #fef08a;
+  border-bottom: 2px dashed #ca8a04;
+  padding: 0 3px;
+  border-radius: 3px;
+}
+
+/* Phone View Simulation Mode */
+body.viewport-phone #app-shell {
+  max-width: 412px;
+  margin: 16px auto;
+  border: 10px solid #1e293b;
+  border-radius: 32px;
+  min-height: 820px;
+  overflow-x: hidden;
+  box-shadow: 0 25px 50px -12px rgba(0,0,0,0.35);
+}
+
+/* =========================================================
+   STRICT BLACK & WHITE A4 EXAMINATION PAPER
+   ========================================================= */
+.a4-paper {
+  width: 210mm;
+  min-height: 297mm;
+  padding: 15mm 16mm;
+  margin: 0 auto;
+  background: #ffffff !important;
+  color: #000000 !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.14);
+  box-sizing: border-box;
+  position: relative;
+}
+
+.a4-paper * {
+  color: #000000 !important;
+  border-color: #000000 !important;
+}
+
+.a4-header-grid {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 2px solid #000;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+}
+
+.a4-answer-line {
+  border-bottom: 1px solid #000;
+  height: 26px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.paper-page-break {
+  page-break-before: always;
+  break-before: page;
+}
+
+@media print {
+  body * { visibility: hidden !important; }
+  #printable-paper-root, #printable-paper-root * { visibility: visible !important; }
+  #printable-paper-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 210mm;
+    margin: 0;
+    padding: 0;
+    box-shadow: none !important;
+  }
+  .no-print { display: none !important; }
+}

@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExamCraft AI — School & Academy Paper Maker with Multilingual OCR</title>
+
+  <!-- Tailwind CSS Browser CDN (No Node.js build required) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Multilingual Fonts: Inter, Noto Nastaliq Urdu, Amiri Arabic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet" />
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- MathJax v3 for LaTeX Mathematics Rendering -->
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+  <!-- Supabase JS v2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Browser-compatible PDF & Word (.docx) Export Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-['Inter',sans-serif] theme-indigo">
+
+<!-- Global Configuration Warning Banner (shown if Supabase keys are placeholders) -->
+<div id="config-warning-banner" class="hidden bg-amber-600 text-white text-sm px-4 py-2.5 text-center font-medium">
+  Cloud backend not configured: Update <code>config.js</code> with your Supabase URL &amp; Anon Key and deploy the Edge Functions. Authentication, OCR, and Email require live cloud configuration.
+</div>
+
+<!-- Toast Notification Container -->
+<div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-md"></div>
+
+<div id="app-shell" class="min-h-screen flex flex-col">
+
+  <!-- =========================================================
+       AREA 1: PUBLIC LANDING PAGE
+       ========================================================= -->
+  <div id="view-landing" class="flex-1 flex flex-col">
+    <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-2.5 cursor-pointer" onclick="App.navigate('landing')">
+          <div class="w-9 h-9 rounded-lg bg-theme-primary text-white flex items-center justify-center font-extrabold text-lg">E</div>
+          <span class="font-extrabold text-xl tracking-tight text-slate-900">ExamCraft AI</span>
+        </div>
+        <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+          <a href="#home" class="hover:text-slate-900">Home</a>
+          <a href="#features" class="hover:text-slate-900">Features</a>
+          <a href="#how-it-works" class="hover:text-slate-900">How It Works</a>
+          <a href="#contact" class="hover:text-slate-900">Contact</a>
+          <button onclick="App.openAuthModal('admin-login')" class="text-slate-500 hover:text-slate-900">Admin Portal</button>
+        </nav>
+        <div class="flex items-center gap-2.5">
+          <button onclick="App.openAuthModal('login')" class="px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 rounded-lg">Teacher Login</button>
+          <button onclick="App.openAuthModal('register')" class="px-4 py-2 text-sm font-semibold text-white bg-theme-primary rounded-lg shadow-sm">Teacher Registration</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section id="home" class="bg-gradient-to-b from-white to-slate-100 py-20 px-4">
+      <div class="max-w-5xl mx-auto text-center">
+        <span class="inline-block px-3.5 py-1 rounded-full text-xs font-semibold bg-theme-accent text-theme-primary mb-5">
+          English • Urdu Nastaliq • Arabic • Mathematics OCR
+        </span>
+        <h1 class="text-4xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
+          Create Professional Examination Papers with AI
+        </h1>
+        <p class="mt-6 text-lg text-slate-600 max-w-3xl mx-auto leading-relaxed">
+          Upload question photographs, automatically extract MCQs, short questions, long questions and mathematical problems, and generate professional examination papers within minutes.
+        </p>
+        <div class="mt-9 flex flex-wrap justify-center gap-4">
+          <button onclick="App.openAuthModal('register')" class="px-7 py-3.5 text-base font-semibold text-white bg-theme-primary rounded-xl shadow-md">
+            Register as a Teacher
+          </button>
+          <button onclick="App.openAuthModal('login')" class="px-7 py-3.5 text-base font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl hover:bg-slate-50">
+            Teacher Login
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="py-20 px-4 bg-white">
+      <div class="max-w-7xl mx-auto">
+        <h2 class="text-3xl font-bold text-center text-slate-900">Built for Schools &amp; Academies</h2>
+        <p class="text-center text-slate-600 mt-2 max-w-2xl mx-auto">Real online OCR and structured examination formatting—designed for multilingual classrooms.</p>
+        <div class="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="p-6 rounded-2xl border border-slate-200 bg-slate-50">
+            <h3 class="font-bold text-lg text-slate-900">Advanced Online OCR</h3>
+            <p class="mt-2 text-sm text-slate-600">Upload up to 100 photographs or capture directly from camera. Multi-engine cloud OCR preserves structure and flags uncertain characters.</p>
+          </div>
+          <div class="p-6 rounded-2xl border border-slate-200 bg-slate-50">
+            <h3 class="font-bold text-lg text-slate-900">English, Urdu &amp; Arabic Recognition</h3>
+            <p class="mt-2 text-sm text-slate-600">Full support for Urdu Nastaliq RTL, Arabic RTL, English, and mixed-language papers without altering or translating original text.</p>
+          </div>
+          <div class="p-6 rounded-2xl border border-slate-200 bg-slate-50">
+            <h3 class="font-bold text-lg text-slate-900">Mathematics Recognition</h3>
+            <p class="mt-2 text-sm text-slate-600">Detects fractions, roots, powers, algebra, inequalities, and trigonometry as editable LaTeX rendered cleanly via MathJax.</p>
+          </div>
+          <div class="p-6 rounded-2xl border border-slate-200 bg-slate-50">
+            <h3 class="font-bold text-lg text-slate-900">Automatic Question Detection</h3>
+            <p class="mt-2 text-sm text-slate-600">Categorizes MCQs, Short/Long Questions, Fill in the Blanks, True/False, Match Columns, Word Problems, Translations, and Essays.</p>
+          </div>
+          <div class="p-6 rounded-2xl border border-slate-200 bg-slate-50">
+            <h3 class="font-bold text-lg text-slate-900">Individual Question Selection</h3>
+            <p class="mt-2 text-sm text-slate-600">Every detected question becomes its own editable card with an individual checkbox. Select only the questions you want for your paper.</p>
+          </div>
+          <div class="p-6 rounded-2xl border border-slate-200 bg-slate-50">
+            <h3 class="font-bold text-lg text-slate-900">PDF &amp; Word (.docx) Export</h3>
+            <p class="mt-2 text-sm text-slate-600">Generate crisp black-and-white A4 portrait papers with your school logo, marks division, answer lines, and separate answer keys.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="py-16 px-4 bg-slate-50 border-t border-slate-200">
+      <div class="max-w-6xl mx-auto">
+        <h2 class="text-3xl font-bold text-center text-slate-900">Teacher Workflow</h2>
+        <div class="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 text-sm">
+          <div class="bg-white p-5 rounded-xl border border-slate-200"><span class="font-bold text-theme-primary">01. Register &amp; Activate</span><p class="mt-1 text-slate-600">Register online, await administrator approval, and activate via email.</p></div>
+          <div class="bg-white p-5 rounded-xl border border-slate-200"><span class="font-bold text-theme-primary">02. Upload &amp; Run OCR</span><p class="mt-1 text-slate-600">Photograph textbook or past paper pages and extract individual questions.</p></div>
+          <div class="bg-white p-5 rounded-xl border border-slate-200"><span class="font-bold text-theme-primary">03. Select &amp; Divide Marks</span><p class="mt-1 text-slate-600">Pick individual questions, edit text/LaTeX, and configure marks division.</p></div>
+          <div class="bg-white p-5 rounded-xl border border-slate-200"><span class="font-bold text-theme-primary">04. Preview &amp; Export</span><p class="mt-1 text-slate-600">Inspect A4 black-and-white layout and download PDF or Word (.docx).</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact & Footer -->
+    <section id="contact" class="py-14 px-4 bg-white border-t border-slate-200">
+      <div class="max-w-3xl mx-auto text-center">
+        <h2 class="text-2xl font-bold text-slate-900">Contact &amp; Institutional Support</h2>
+        <p class="mt-2 text-slate-600 text-sm">For school onboarding, administrator approval inquiries, or custom OCR configuration, contact the portal administrator.</p>
+        <p class="mt-3 font-semibold text-theme-primary">clarktaylor4444@gmail.com</p>
+      </div>
+    </section>
+
+    <footer class="bg-slate-900 text-slate-400 py-8 px-4 text-center text-sm">
+      <p>&copy; <span id="footer-year">2026</span> ExamCraft AI — Online School &amp; Academy Paper Maker. Secure Cloud Architecture.</p>
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       AREA 2: TEACHER PORTAL
+       ========================================================= -->
+  <div id="view-teacher" class="hidden flex-1 flex flex-col lg:flex-row">
+    <!-- Sidebar -->
+    <aside class="w-full lg:w-64 bg-theme-sidebar text-white flex flex-col shrink-0">
+      <div class="p-5 border-b border-white/10 flex items-center justify-between">
+        <div>
+          <div class="font-extrabold text-lg tracking-tight">ExamCraft AI</div>
+          <div id="sidebar-teacher-name" class="text-xs text-white/70 truncate">Teacher Portal</div>
+        </div>
+        <button onclick="App.toggleViewport()" title="Toggle Desktop / Phone View" class="text-xs bg-white/10 hover:bg-white/20 px-2.5 py-1 rounded">
+          <span id="viewport-label">Phone View</span>
+        </button>
+      </div>
+      <nav id="teacher-nav" class="flex-1 p-3 space-y-1 text-sm overflow-y-auto">
+        <button data-tab="t-dashboard" class="t-nav-btn w-full text-left px-3 py-2.5 rounded-lg hover:bg-white/10">1. Dashboard</button>
+        <button data-tab="t-ocr" class="t-nav-btn w-full text-left px-3 py-2.5 rounded-lg hover:bg-white/10 font-semibold">2. Upload Images &amp; OCR</button>
+        <button data-tab="t-create-paper" class="t-nav-btn w-full text-left px-3 py-2.5 rounded-lg hover:bg-white/10">3. Create New Paper</button>
+        <button data-tab="t-marks" class="t-nav-btn w-full text-left px-3 py-2.5 rounded-lg hover:bg-white/10">4. Marks Division</button>
+        <button data-tab="t-preview" class="t-nav-btn w-full text-left px-3 py-2.5 rounded-lg hover:bg-white/10">5. Paper Preview &amp; Export</button>
+        <button data-tab="t-my-papers" class="t-nav-btn w-full text-left px-3 py-2.5 rounded-lg hover:bg-white/10">6. My Papers</button>
+        <button data-tab="t-drafts" class="t-nav-btn w-full text-left px-3 py-2.5 rounded-lg hover:bg-white/10">7. Saved Drafts</button>
+        <button data-tab="t-bank" class="t-nav-btn w-full text-left px-3 py-2.5 rounded-lg hover:bg-white/10">8. Question Bank</button>
+        <button data-tab="t-ocr-history" class="t-nav-btn w-full text-left px-3 py-2.5 rounded-lg hover:bg-white/10">9. OCR History</button>
+        <button data-tab="t-profile" class="t-nav-btn w-full text-left px-3 py-2.5 rounded-lg hover:bg-white/10">10. Teacher Profile &amp; School</button>
+        <button data-tab="t-settings" class="t-nav-btn w-full text-left px-3 py-2.5 rounded-lg hover:bg-white/10">11. Account &amp; Theme Settings</button>
+      </nav>
+      <div class="p-4 border-t border-white/10">
+        <button onclick="App.logout()" class="w-full py-2 text-sm bg-white/10 hover:bg-red-600 rounded-lg font-medium transition">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Teacher Content -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+
+      <!-- Tab 1: Teacher Dashboard -->
+      <section id="tab-t-dashboard" class="t-tab space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900">Teacher Dashboard</h2>
+            <p class="text-sm text-slate-500">Manage your OCR extractions, question bank, and examination papers.</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="App.switchTeacherTab('t-ocr')" class="px-4 py-2 bg-theme-primary text-white text-sm font-semibold rounded-lg">+ Upload &amp; Run OCR</button>
+            <button onclick="App.switchTeacherTab('t-create-paper')" class="px-4 py-2 bg-white border border-slate-300 text-slate-700 text-sm font-semibold rounded-lg">+ New Paper</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-5 rounded-xl border border-slate-200"><div class="text-xs text-slate-500">Total Papers</div><div id="stat-t-papers" class="text-3xl font-extrabold mt-1">0</div></div>
+          <div class="bg-white p-5 rounded-xl border border-slate-200"><div class="text-xs text-slate-500">Total Questions</div><div id="stat-t-questions" class="text-3xl font-extrabold mt-1">0</div></div>
+          <div class="bg-white p-5 rounded-xl border border-slate-200"><div class="text-xs text-slate-500">Total OCR Extractions</div><div id="stat-t-ocr" class="text-3xl font-extrabold mt-1">0</div></div>
+          <div class="bg-white p-5 rounded-xl border border-slate-200"><div class="text-xs text-slate-500">Saved Drafts</div><div id="stat-t-drafts" class="text-3xl font-extrabold mt-1">0</div></div>
+        </div>
+        <div id="profile-incomplete-alert" class="hidden bg-amber-50 border border-amber-300 p-4 rounded-xl flex items-center justify-between">
+          <span class="text-sm text-amber-900 font-medium">Complete your School Name, Campus Name, and School Logo so they appear automatically on every paper.</span>
+          <button onclick="App.switchTeacherTab('t-profile')" class="px-3 py-1.5 bg-amber-600 text-white text-xs font-semibold rounded-lg">Complete Profile</button>
+        </div>
+      </section>
+
+      <!-- Tab 2: HIGHEST PRIORITY — UPLOAD IMAGES & ONLINE OCR + INDIVIDUAL QUESTION EXTRACTION -->
+      <section id="tab-t-ocr" class="t-tab hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900">Online Multilingual OCR &amp; Individual Question Extraction</h2>
+            <p class="text-sm text-slate-600">Supports English, Urdu Nastaliq, Arabic, Mathematics (LaTeX), and mixed-language photographs.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <label class="cursor-pointer px-4 py-2 bg-theme-primary text-white text-sm font-semibold rounded-lg">
+              Upload Images (Max 100)
+              <input id="ocr-file-input" type="file" accept="image/jpeg,image/png,image/webp" multiple class="hidden" />
+            </label>
+            <label class="cursor-pointer px-4 py-2 bg-slate-800 text-white text-sm font-semibold rounded-lg">
+              Take Picture (Camera)
+              <input id="ocr-camera-input" type="file" accept="image/*" capture="environment" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Privacy Notice & Consent (Required before sending to external OCR) -->
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <label class="flex items-start gap-2.5 text-sm text-blue-900 cursor-pointer">
+            <input id="ocr-external-consent" type="checkbox" class="mt-1 rounded" />
+            <span>I understand that uploaded question photographs are securely transmitted to our configured online cloud OCR &amp; AI service (Google Cloud Vision / Gemini) for text and mathematical extraction.</span>
+          </label>
+          <button id="btn-run-batch-ocr" onclick="App.runBatchOCR()" class="shrink-0 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-lg shadow-sm">
+            Start Online OCR Extraction
+          </button>
+        </div>
+
+        <!-- Uploaded Image Queue (Thumbnails, Rotate, Crop, Reorder, Delete, Progress) -->
+        <div id="ocr-queue-container" class="hidden bg-white border border-slate-200 rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-slate-800">Uploaded Photographs (<span id="ocr-queue-count">0</span> / 100)</h3>
+            <button onclick="App.clearImageQueue()" class="text-xs text-red-600 hover:underline">Clear Queue</button>
+          </div>
+          <div id="ocr-queue-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- Side-by-Side Original Image + Individual Extracted Question Cards -->
+        <div id="ocr-results-workspace" class="hidden grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+          <!-- Left: Original Photograph Reference -->
+          <div class="xl:col-span-5 bg-white border border-slate-200 rounded-xl p-4 sticky top-4">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-bold text-sm text-slate-800">Original Uploaded Photograph</h3>
+              <select id="ocr-preview-image-select" onchange="App.selectReferenceImage(this.value)" class="text-xs border rounded px-2 py-1"></select>
+            </div>
+            <div class="border rounded-lg overflow-hidden bg-slate-100 max-h-[65vh] overflow-y-auto">
+              <img id="ocr-reference-img" src="" alt="Original Question Paper" class="w-full h-auto object-contain" />
+            </div>
+            <details class="mt-3">
+              <summary class="text-xs font-semibold text-slate-600 cursor-pointer">View Raw Unprocessed OCR Output</summary>
+              <pre id="ocr-raw-text-box" class="mt-2 p-2.5 bg-slate-50 border rounded text-xs whitespace-pre-wrap max-h-40 overflow-y-auto"></pre>
+            </details>
+          </div>
+
+          <!-- Right: Individual Extracted Question Cards -->
+          <div class="xl:col-span-7 space-y-4">
+            <div class="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-bold text-lg text-slate-900">OCR Extraction Results</h3>
+                <p class="text-sm text-slate-600">
+                  <span id="ocr-detected-count" class="font-bold text-slate-900">0</span> Questions Detected •
+                  <span id="ocr-selected-summary" class="font-bold text-theme-primary">0 of 0 Questions Selected</span>
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="App.selectAllExtracted(true)" class="px-3 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg">Select All</button>
+                <button onclick="App.selectAllExtracted(false)" class="px-3 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg">Deselect All</button>
+                <button onclick="App.saveUnselectedToBank()" class="px-3 py-1.5 text-xs font-semibold bg-amber-100 text-amber-900 hover:bg-amber-200 rounded-lg">Save Unselected to Bank</button>
+                <button onclick="App.addSelectedQuestionsToPaper()" class="px-4 py-1.5 text-xs font-bold bg-theme-primary text-white rounded-lg shadow-sm">Add Selected Questions to Paper</button>
+              </div>
+            </div>
+
+            <div id="extracted-questions-list" class="space-y-4"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 3: Create New Paper Wizard -->
+      <section id="tab-t-create-paper" class="t-tab hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-2xl font-bold text-slate-900">Create Examination Paper</h2>
+          <div class="flex gap-2">
+            <button onclick="App.savePaper('draft')" class="px-4 py-2 bg-slate-200 text-slate-800 text-sm font-semibold rounded-lg">Save Draft</button>
+            <button onclick="App.switchTeacherTab('t-marks')" class="px-4 py-2 bg-theme-primary text-white text-sm font-semibold rounded-lg">Next: Marks Division →</button>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-xl p-5 grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+          <div>
+            <label class="block font-semibold mb-1">Subject</label>
+            <select id="paper-subject" onchange="App.toggleCustomSubject()" class="w-full border rounded-lg px-3 py-2">
+              <option>Mathematics</option><option>English</option><option>Urdu</option><option>Arabic</option>
+              <option>Islamiyat</option><option>Science</option><option>Computer Studies</option><option>General Knowledge</option><option value="Other">Other (Custom)</option>
+            </select>
+            <input id="paper-custom-subject" type="text" placeholder="Enter custom subject" class="hidden mt-2 w-full border rounded-lg px-3 py-2" />
+          </div>
+          <div><label class="block font-semibold mb-1">Class / Grade</label><input id="paper-grade" type="text" placeholder="e.g., Grade 10" class="w-full border rounded-lg px-3 py-2" /></div>
+          <div><label class="block font-semibold mb-1">Examination Name</label><input id="paper-exam-name" type="text" placeholder="e.g., Annual Examination 2026" class="w-full border rounded-lg px-3 py-2" /></div>
+          <div>
+            <label class="block font-semibold mb-1">Paper Language</label>
+            <select id="paper-language" class="w-full border rounded-lg px-3 py-2">
+              <option>English</option><option>Urdu</option><option>Arabic</option><option>Mixed (English &amp; Urdu)</option>
+            </select>
+          </div>
+          <div><label class="block font-semibold mb-1">Examination Date</label><input id="paper-date" type="date" class="w-full border rounded-lg px-3 py-2" /></div>
+          <div><label class="block font-semibold mb-1">Academic Year</label><input id="paper-year" type="text" placeholder="2026-2027" class="w-full border rounded-lg px-3 py-2" /></div>
+          <div><label class="block font-semibold mb-1">Time Allowed</label><input id="paper-time" type="text" placeholder="2 Hours 30 Minutes" class="w-full border rounded-lg px-3 py-2" /></div>
+          <div><label class="block font-semibold mb-1">Total Marks (Auto / Manual)</label><input id="paper-total-marks" type="number" min="0" value="0" class="w-full border rounded-lg px-3 py-2" /></div>
+          <div class="md:col-span-3">
+            <label class="block font-semibold mb-1">General Instructions</label>
+            <textarea id="paper-instructions" rows="2" placeholder="Attempt all sections neatly. Overwriting is not allowed in Objective Section." class="w-full border rounded-lg px-3 py-2"></textarea>
+          </div>
+        </div>
+
+        <!-- Add Manual Question or Pull from Bank / OCR -->
+        <div class="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-slate-900">Questions Currently in Paper (<span id="paper-q-count">0</span>)</h3>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="App.switchTeacherTab('t-ocr')" class="px-3 py-1.5 text-xs font-semibold bg-theme-accent text-theme-primary rounded-lg">+ Add from OCR</button>
+              <button onclick="App.switchTeacherTab('t-bank')" class="px-3 py-1.5 text-xs font-semibold bg-slate-100 rounded-lg">+ Add from Question Bank</button>
+              <button onclick="App.openManualQuestionModal()" class="px-3 py-1.5 text-xs font-semibold bg-slate-800 text-white rounded-lg">+ Manual Question Entry</button>
+            </div>
+          </div>
+          <div id="paper-questions-list" class="space-y-3 text-sm text-slate-600">No approved questions added yet.</div>
+        </div>
+      </section>
+
+      <!-- Tab 4: Separate Marks Division Screen (Initial values strictly 0) -->
+      <section id="tab-t-marks" class="t-tab hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900">Marks Division &amp; Attempt Configuration</h2>
+            <p class="text-sm text-slate-600">All values start at 0 for a new paper. Marks are validated before generating the final paper.</p>
+          </div>
+          <button onclick="App.validateAndOpenPreview()" class="px-5 py-2.5 bg-theme-primary text-white text-sm font-bold rounded-lg">Validate &amp; Open A4 Preview →</button>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-xl overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100 text-slate-700 font-semibold">
+              <tr>
+                <th class="p-3">Section / Type</th>
+                <th class="p-3">Questions Printed</th>
+                <th class="p-3">Must Attempt</th>
+                <th class="p-3">Marks Each</th>
+                <th class="p-3">Answer Lines</th>
+                <th class="p-3">Choice Instructions</th>
+                <th class="p-3">Section Marks</th>
+              </tr>
+            </thead>
+            <tbody id="marks-division-tbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+
+        <div class="bg-slate-900 text-white rounded-xl p-4 flex items-center justify-between">
+          <span class="font-semibold">Total Attempted Marks (Auto-Calculated):</span>
+          <span id="marks-grand-total" class="text-2xl font-extrabold">0</span>
+        </div>
+      </section>
+
+      <!-- Tab 5: A4 Black-and-White Paper Preview & PDF / Word Export -->
+      <section id="tab-t-preview" class="t-tab hidden space-y-5">
+        <div class="no-print bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">A4 Portrait Paper Preview (Black &amp; White)</h2>
+            <p class="text-xs text-slate-500">Editing controls stay outside the printable document. Answer key exports separately.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="flex items-center gap-1.5 text-xs font-semibold mr-2">
+              <input id="toggle-answer-key" type="checkbox" onchange="App.renderPaperPreview()" /> Show Separate Answer Key
+            </label>
+            <button onclick="App.savePaper('final')" class="px-3.5 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg">Save Final Paper</button>
+            <button onclick="App.exportPDF()" class="px-4 py-2 text-xs font-bold bg-red-600 hover:bg-red-700 text-white rounded-lg">Download PDF</button>
+            <button onclick="App.exportDOCX()" class="px-4 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-lg">Download Word (.docx)</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto pb-8">
+          <div id="printable-paper-root" class="a4-paper font-english-paper"></div>
+        </div>
+      </section>
+
+      <!-- Tab 6 & 7: My Papers & Saved Drafts -->
+      <section id="tab-t-my-papers" class="t-tab hidden space-y-4">
+        <h2 class="text-2xl font-bold text-slate-900">My Examination Papers</h2>
+        <div id="my-papers-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <section id="tab-t-drafts" class="t-tab hidden space-y-4">
+        <h2 class="text-2xl font-bold text-slate-900">Saved Drafts</h2>
+        <div id="saved-drafts-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- Tab 8: Private Question Bank -->
+      <section id="tab-t-bank" class="t-tab hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-2xl font-bold text-slate-900">Private Question Bank</h2>
+          <input id="bank-search" oninput="App.renderQuestionBank()" type="text" placeholder="Search questions..." class="border rounded-lg px-3 py-1.5 text-sm" />
+        </div>
+        <div id="question-bank-list" class="space-y-3"></div>
+      </section>
+
+      <!-- Tab 9: OCR History -->
+      <section id="tab-t-ocr-history" class="t-tab hidden space-y-4">
+        <h2 class="text-2xl font-bold text-slate-900">OCR Extraction History</h2>
+        <div class="bg-white border rounded-xl overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100"><tr><th class="p-3">Date</th><th class="p-3">Image</th><th class="p-3">Questions</th><th class="p-3">Provider</th><th class="p-3">Status</th></tr></thead>
+            <tbody id="ocr-history-tbody" class="divide-y"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tab 10: Teacher Profile & School Branding -->
+      <section id="tab-t-profile" class="t-tab hidden space-y-6 max-w-2xl">
+        <h2 class="text-2xl font-bold text-slate-900">Teacher Profile &amp; School Information</h2>
+        <form id="profile-form" onsubmit="App.saveProfile(event)" class="bg-white border border-slate-200 rounded-xl p-6 space-y-4 text-sm">
+          <div><label class="block font-semibold mb-1">Teacher Name</label><input id="prof-teacher-name" required type="text" class="w-full border rounded-lg px-3 py-2" /></div>
+          <div><label class="block font-semibold mb-1">School / Academy Name</label><input id="prof-school-name" required type="text" class="w-full border rounded-lg px-3 py-2" /></div>
+          <div><label class="block font-semibold mb-1">Campus Name</label><input id="prof-campus-name" type="text" class="w-full border rounded-lg px-3 py-2" /></div>
+          <div>
+            <label class="block font-semibold mb-1">School Logo (Upper-left on examination papers)</label>
+            <div class="flex items-center gap-4">
+              <img id="prof-logo-preview" src="" alt="Logo Preview" class="hidden w-16 h-16 object-contain border rounded-lg p-1 bg-white" />
+              <input id="prof-logo-input" type="file" accept="image/png,image/jpeg,image/webp" onchange="App.handleLogoSelection(event)" class="text-xs" />
+              <button type="button" onclick="App.removeSchoolLogo()" class="text-xs text-red-600 hover:underline">Remove Logo</button>
+            </div>
+          </div>
+          <button type="submit" class="px-5 py-2.5 bg-theme-primary text-white font-semibold rounded-lg">Save School &amp; Profile Settings</button>
+        </form>
+      </section>
+
+      <!-- Tab 11: Account & 10 Portal Themes -->
+      <section id="tab-t-settings" class="t-tab hidden space-y-6 max-w-2xl">
+        <h2 class="text-2xl font-bold text-slate-900">Portal Color Theme (10 Themes)</h2>
+        <p class="text-sm text-slate-600">Changes dashboard colors only. Examination papers always remain strict black and white.</p>
+        <div id="theme-selector-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-3"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =========================================================
+       AREA 3: ADMINISTRATOR PORTAL
+       ========================================================= -->
+  <div id="view-admin" class="hidden flex-1 flex flex-col">
+    <header class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+      <div>
+        <h1 class="font-extrabold text-lg">Administrator Dashboard — ExamCraft AI</h1>
+        <p class="text-xs text-slate-400">Server-side verified administrator session</p>
+      </div>
+      <button onclick="App.logout()" class="px-4 py-1.5 bg-red-600 hover:bg-red-700 text-xs font-semibold rounded-lg">Sign Out</button>
+    </header>
+    <main class="max-w-7xl w-full mx-auto p-6 space-y-6">
+      <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3 text-center">
+        <div class="bg-white p-4 rounded-xl border"><div class="text-xs text-slate-500">Total Teachers</div><div id="adm-total-teachers" class="text-2xl font-extrabold">0</div></div>
+        <div class="bg-white p-4 rounded-xl border"><div class="text-xs text-slate-500">Active</div><div id="adm-active-teachers" class="text-2xl font-extrabold text-emerald-600">0</div></div>
+        <div class="bg-white p-4 rounded-xl border"><div class="text-xs text-slate-500">Pending</div><div id="adm-pending-teachers" class="text-2xl font-extrabold text-amber-600">0</div></div>
+        <div class="bg-white p-4 rounded-xl border"><div class="text-xs text-slate-500">Suspended</div><div id="adm-suspended-teachers" class="text-2xl font-extrabold text-red-600">0</div></div>
+        <div class="bg-white p-4 rounded-xl border"><div class="text-xs text-slate-500">Total Papers</div><div id="adm-total-papers" class="text-2xl font-extrabold">0</div></div>
+        <div class="bg-white p-4 rounded-xl border"><div class="text-xs text-slate-500">OCR Ops</div><div id="adm-total-ocr" class="text-2xl font-extrabold">0</div></div>
+        <div class="bg-white p-4 rounded-xl border"><div class="text-xs text-slate-500">Images</div><div id="adm-total-images" class="text-2xl font-extrabold">0</div></div>
+      </div>
+
+      <!-- Teacher Approval & Account Management -->
+      <div class="bg-white border rounded-xl overflow-hidden">
+        <div class="p-4 border-b flex items-center justify-between">
+          <h2 class="font-bold text-slate-900">Teacher Registrations &amp; Accounts</h2>
+          <button onclick="App.loadAdminDashboard()" class="text-xs px-3 py-1.5 bg-slate-100 rounded-lg font-semibold">Refresh</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600">
+              <tr><th class="p-3">Teacher</th><th class="p-3">Email</th><th class="p-3">Status</th><th class="p-3">Registered</th><th class="p-3">Actions</th></tr>
+            </thead>
+            <tbody id="admin-teachers-tbody" class="divide-y"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Admin Default Theme & OCR Settings -->
+      <div class="bg-white border rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h3 class="font-bold text-slate-900">Default Portal Theme</h3>
+          <p class="text-xs text-slate-500">Sets the default theme for new users.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="admin-default-theme" class="border rounded-lg px-3 py-2 text-sm"></select>
+          <button onclick="App.saveAdminDefaultTheme()" class="px-4 py-2 bg-theme-primary text-white text-sm font-semibold rounded-lg">Save Default Theme</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+</div>
+
+<!-- =========================================================
+     MODALS: AUTHENTICATION & MANUAL QUESTION ENTRY
+     ========================================================= -->
+<div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl relative">
+    <button onclick="App.closeAuthModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 font-bold">✕</button>
+    <h3 id="auth-modal-title" class="text-xl font-bold text-slate-900">Teacher Login</h3>
+    <form id="auth-form" onsubmit="App.handleAuthSubmit(event)" class="space-y-3 text-sm">
+      <div id="auth-name-wrap" class="hidden">
+        <label class="block font-semibold mb-1">Full Name</label>
+        <input id="auth-fullname" type="text" class="w-full border rounded-lg px-3 py-2" />
+      </div>
+      <div>
+        <label class="block font-semibold mb-1">Email Address</label>
+        <input id="auth-email" required type="email" class="w-full border rounded-lg px-3 py-2" />
+      </div>
+      <div>
+        <label class="block font-semibold mb-1">Password</label>
+        <input id="auth-password" required type="password" minlength="8" class="w-full border rounded-lg px-3 py-2" />
+      </div>
+      <div id="auth-confirm-wrap" class="hidden">
+        <label class="block font-semibold mb-1">Confirm Password</label>
+        <input id="auth-confirm" type="password" minlength="8" class="w-full border rounded-lg px-3 py-2" />
+      </div>
+      <button id="auth-submit-btn" type="submit" class="w-full py-2.5 bg-theme-primary text-white font-bold rounded-lg">Continue</button>
+    </form>
+    <div id="auth-feedback" class="hidden text-sm p-3 rounded-lg"></div>
+  </div>
+</div>
+
+<!-- Manual Question Entry Modal -->
+<div id="manual-q-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-3 shadow-2xl relative text-sm">
+    <button onclick="document.getElementById('manual-q-modal').classList.add('hidden')" class="absolute top-4 right-4 text-slate-400 font-bold">✕</button>
+    <h3 class="text-lg font-bold">Add Manual Question</h3>
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="block font-semibold mb-1">Question Type</label>
+        <select id="mq-type" class="w-full border rounded px-2 py-1.5">
+          <option>MCQs</option><option>Short Questions</option><option>Long Questions</option><option>Fill in the Blanks</option>
+          <option>True or False</option><option>Mathematical Problems</option><option>Word Problems</option><option>Translation</option><option>Essays</option>
+        </select>
+      </div>
+      <div>
+        <label class="block font-semibold mb-1">Language</label>
+        <select id="mq-lang" class="w-full border rounded px-2 py-1.5">
+          <option>English</option><option>Urdu</option><option>Arabic</option><option>Mathematics</option>
+        </select>
+      </div>
+    </div>
+    <div><label class="block font-semibold mb-1">Question Text (LaTeX supported via $...$)</label><textarea id="mq-text" rows="3" class="w-full border rounded p-2"></textarea></div>
+    <div class="grid grid-cols-2 gap-2">
+      <input id="mq-opt-a" placeholder="Option A (for MCQs)" class="border rounded px-2 py-1.5" />
+      <input id="mq-opt-b" placeholder="Option B (for MCQs)" class="border rounded px-2 py-1.5" />
+      <input id="mq-opt-c" placeholder="Option C (for MCQs)" class="border rounded px-2 py-1.5" />
+      <input id="mq-opt-d" placeholder="Option D (for MCQs)" class="border rounded px-2 py-1.5" />
+    </div>
+    <button onclick="App.saveManualQuestion()" class="w-full py-2 bg-theme-primary text-white font-bold rounded-lg">Add to Paper</button>
+  </div>
+</div>
+
+<!-- App Scripts -->
+<script src="config.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
